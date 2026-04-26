@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discount Calculator — Sale Price & Percent Off — QuickUtils</title>
+<meta name="description" content="Calculate sale price, percent off, or original price instantly. Three modes: find the sale price, find the discount %, or reverse-calculate the original price.">
+<meta property="og:title" content="Discount Calculator — QuickUtils">
+<meta property="og:description" content="Instantly calculate sale price, percent off, savings amount, or original price from any discount.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@400;700;900&family=Nunito:wght@300;400;600;700&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #f7f2eb;
+    --surface: #ffffff;
+    --border: #e0d8cc;
+    --border-dark: #c8bfb0;
+    --ink: #1a1510;
+    --ink-mid: #5a5048;
+    --ink-light: #9a9088;
+    --red: #e8321a;
+    --red-dim: rgba(232,50,26,0.08);
+    --red-glow: rgba(232,50,26,0.18);
+    --green: #1a8a4a;
+    --green-dim: rgba(26,138,74,0.08);
+    --yellow: #f5c518;
+    --radius: 10px;
+    --font-head: 'Anybody', cursive;
+    --font-body: 'Nunito', sans-serif;
+    --font-mono: 'Fira Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── EMBED ─── */
+  body.embed header, body.embed footer, body.embed .ads-top,
+  body.embed .ads-mid, body.embed .share-section, body.embed .faq-section,
+  body.embed .related-section { display: none !important; }
+  body.embed .embed-credit { display: flex !important; }
+
+  .embed-credit {
+    display: none;
+    justify-content: center;
+    padding: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .embed-credit a { color: var(--red); text-decoration: none; }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--ink);
+    padding: 0.9rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--yellow);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  .logo span { color: rgba(255,255,255,0.4); font-weight: 400; }
+  .bookmark-tip {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.3);
+    font-family: var(--font-mono);
+  }
+  .bookmark-tip kbd {
+    background: rgba(255,255,255,0.1);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .ads-top {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-light);
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── MAIN ─── */
+  main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  .hero { margin-bottom: 2rem; }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--red);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tag-pill {
+    background: var(--red);
+    color: white;
+    font-size: 0.6rem;
+    padding: 0.1em 0.5em;
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--red);
+    position: relative;
+  }
+  .hero-sub { margin-top: 0.6rem; color: var(--ink-mid); font-size: 0.95rem; font-weight: 300; }
+
+  /* ─── MODE SELECTOR ─── */
+  .mode-pills {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .mode-pill {
+    padding: 0.45rem 1rem;
+    border-radius: 99px;
+    border: 2px solid var(--border-dark);
+    background: var(--surface);
+    color: var(--ink-mid);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-pill.active {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  .mode-pill:hover:not(.active) { border-color: var(--ink-mid); color: var(--ink); }
+
+  /* ─── CALC CARD ─── */
+  .calc-card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+  }
+
+  /* sale tag decoration */
+  .sale-badge {
+    position: absolute;
+    top: -14px;
+    right: 1.5rem;
+    background: var(--red);
+    color: white;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.2em 0.8em;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+    border: 2px solid var(--ink);
+  }
+
+  .mode-description {
+    font-size: 0.82rem;
+    color: var(--ink-light);
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--border-dark);
+  }
+
+  .input-stack { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-mid);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .field-wrap { position: relative; display: flex; align-items: center; }
+  .field-affix {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--ink-light);
+    pointer-events: none;
+  }
+  .field-affix.left { left: 0.9rem; }
+  .field-affix.right { right: 0.9rem; }
+
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    padding: 0.65rem 2.2rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-glow);
+  }
+  .field input.right-pad { padding-right: 2.2rem; }
+
+  .calc-btn {
+    width: 100%;
+    background: var(--red);
+    color: white;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .calc-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .calc-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* ─── RESULTS ─── */
+  .results { display: none; margin-top: 1.75rem; }
+  .results.show { display: block; animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .result-hero {
+    background: var(--red-dim);
+    border: 2px solid var(--red);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .result-hero-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-family: var(--font-mono);
+    margin-bottom: 0.2rem;
+  }
+  .result-hero-value {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    color: var(--red);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  @media (max-width: 480px) { .result-grid { grid-template-columns: 1fr; } }
+
+  .result-tile {
+    background: var(--bg);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+  }
+  .result-tile-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    font-family: var(--font-mono);
+    margin-bottom: 0.2rem;
+  }
+  .result-tile-value {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .result-tile.savings .result-tile-value { color: var(--green); }
+
+  /* ─── ADS MID ─── */
+  .ads-mid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-light);
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ─── SHARE ─── */
+  .share-section { margin-bottom: 2.5rem; }
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+    color: var(--ink-mid);
+  }
+  .share-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .share-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+    border: 2px solid var(--border-dark);
+    background: var(--surface);
+    color: var(--ink-mid);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .share-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ─── FAQ ─── */
+  .faq-section { margin-bottom: 2.5rem; }
+  .faq-section h2 {
+    font-family: var(--font-head);
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  details {
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius);
+    margin-bottom: 0.6rem;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  summary {
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--ink);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-family: var(--font-mono); color: var(--red); font-size: 1.2rem; flex-shrink: 0; }
+  details[open] summary::after { content: '−'; }
+  details p { padding: 0 1.1rem 1rem; color: var(--ink-mid); font-size: 0.88rem; line-height: 1.65; }
+
+  /* ─── RELATED ─── */
+  .related-section { margin-bottom: 3rem; }
+  .related-section h2 {
+    font-family: var(--font-head);
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  #related-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.75rem;
+  }
+  .related-card {
+    background: var(--surface);
+    border: 2px solid var(--border-dark);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .related-card:hover { border-color: var(--ink); transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--ink); }
+  .related-card-emoji { font-size: 1.3rem; margin-bottom: 0.4rem; }
+  .related-card-title { font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; color: var(--ink); margin-bottom: 0.2rem; }
+  .related-card-desc { font-size: 0.73rem; color: var(--ink-mid); line-height: 1.4; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    position: relative;
+    z-index: 1;
+  }
+  footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+  footer a:hover { color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="https://quickutils.tools" class="logo">quick<span>utils</span>.tools</a>
+  <span class="bookmark-tip">Save: <kbd id="bm-key">Ctrl+D</kbd></span>
+</header>
+
+<div class="ads-top">[ Advertisement ]</div>
+
+<main>
+  <div class="hero">
+    <p class="hero-tag">
+      <span class="tag-pill">SALE</span>
+      Discount Calculator
+    </p>
+    <h1>Save <em>More,</em><br>Pay Less</h1>
+    <p class="hero-sub">Find the sale price, figure out what percent off you're getting, or work backward from the sale price to the original.</p>
+  </div>
+
+  <!-- MODE PILLS -->
+  <div class="mode-pills">
+    <button class="mode-pill active" onclick="setMode('sale')">💰 Find Sale Price</button>
+    <button class="mode-pill" onclick="setMode('pct')">% Find Discount %</button>
+    <button class="mode-pill" onclick="setMode('orig')">🔍 Find Original Price</button>
+  </div>
+
+  <div class="calc-card">
+    <div class="sale-badge" id="sale-badge">SALE</div>
+    <p class="mode-description" id="mode-desc">Enter the original price and discount percentage to get the sale price.</p>
+
+    <div class="input-stack" id="input-stack"></div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate →</button>
+
+    <div class="results" id="results">
+      <div class="result-hero">
+        <div class="result-hero-label" id="hero-label">Sale Price</div>
+        <div class="result-hero-value" id="hero-value">—</div>
+      </div>
+      <div class="result-grid" id="result-grid"></div>
+    </div>
+  </div>
+
+  <div class="ads-mid">[ Advertisement ]</div>
+
+  <div class="share-section">
+    <p class="section-title">Share This Tool</p>
+    <div class="share-btns">
+      <a class="share-btn" id="share-twitter" href="#" target="_blank" rel="noopener">𝕏 Twitter</a>
+      <a class="share-btn" id="share-facebook" href="#" target="_blank" rel="noopener">Facebook</a>
+      <a class="share-btn" id="share-reddit" href="#" target="_blank" rel="noopener">Reddit</a>
+      <button class="share-btn" onclick="copyLink()">📋 Copy Link</button>
+    </div>
+  </div>
+
+  <div class="faq-section">
+    <h2>Frequently Asked Questions</h2>
+    <details>
+      <summary>How do I calculate percent off?</summary>
+      <p>Subtract the sale price from the original price, divide by the original price, then multiply by 100. Formula: ((Original − Sale) ÷ Original) × 100 = % Off. For example, an item originally $80 on sale for $60: ((80 − 60) ÷ 80) × 100 = 25% off.</p>
+    </details>
+    <details>
+      <summary>How do I find the sale price from a percentage discount?</summary>
+      <p>Multiply the original price by (1 − discount/100). Example: $120 original price with 30% off → $120 × 0.70 = $84 sale price. Our calculator does this instantly for any values you enter.</p>
+    </details>
+    <details>
+      <summary>How do I find the original price from the sale price?</summary>
+      <p>Divide the sale price by (1 − discount/100). Example: you paid $63 after a 30% discount → $63 ÷ 0.70 = $90 original price. Use the "Find Original Price" mode above.</p>
+    </details>
+    <details>
+      <summary>What's the difference between percent off and percent saved?</summary>
+      <p>They're the same thing. "20% off" means you save 20% of the original price. If an item costs $50 and is 20% off, you save $10 and pay $40. Some retailers advertise "save 20%" while others say "20% off" — both mean the same discount.</p>
+    </details>
+    <details>
+      <summary>How do stacked discounts work?</summary>
+      <p>Stacked discounts (e.g., 20% off then an extra 10% off) are NOT additive — they're multiplicative. A 20% discount followed by 10% off means you pay 80% × 90% = 72% of the original, which is 28% off total — not 30%. Apply them in sequence using our calculator.</p>
+    </details>
+    <details>
+      <summary>Is the calculator useful for business markup?</summary>
+      <p>Yes — use "Find Discount %" in reverse: enter your cost price as "original" and the retail price as "sale price." The resulting percentage (negative discount) is actually your markup percentage. You can also use our Percentage Calculator for more markup scenarios.</p>
+    </details>
+  </div>
+
+  <div class="related-section">
+    <h2>More Free Tools</h2>
+    <div id="related-tools-grid">Loading tools…</div>
+  </div>
+</main>
+
+<div class="ads-mid" style="margin:0">[ Advertisement ]</div>
+
+<footer>
+  <p>© 2025 <a href="https://quickutils.tools">QuickUtils.tools</a> · Free online tools ·
+  <a href="https://quickutils.tools/privacy.html">Privacy</a> · <a href="https://quickutils.tools/terms.html">Terms</a></p>
+</footer>
+
+<div class="embed-credit">
+  Powered by <a href="https://quickutils.tools" target="_blank">QuickUtils.tools</a>
+</div>
+
+<script>
+if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');
+document.getElementById('bm-key').textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘+D' : 'Ctrl+D';
+
+let mode = 'sale';
+
+const MODES = {
+  sale: {
+    desc: 'Enter the original price and discount percentage to get the sale price.',
+    badge: 'SALE',
+    fields: [
+      { id: 'orig-price', label: 'Original Price', prefix: '$', suffix: '', placeholder: '100.00' },
+      { id: 'pct-off',    label: 'Discount %',     prefix: '',  suffix: '%', placeholder: '20' },
+    ],
+    heroLabel: 'Sale Price',
+    calc(v) {
+      const orig = v[0], pct = v[1];
+      if (!orig || !pct) return null;
+      const sale = orig * (1 - pct / 100);
+      const saved = orig - sale;
+      return {
+        hero: fmt(sale),
+        tiles: [
+          { label: 'Original Price', value: fmt(orig) },
+          { label: 'You Save',       value: fmt(saved), cls: 'savings' },
+          { label: 'Discount',       value: pct.toFixed(1) + '%' },
+          { label: 'You Pay',        value: (100 - pct).toFixed(1) + '% of original' },
+        ]
+      };
+    }
+  },
+  pct: {
+    desc: 'Enter the original and sale prices to find what percent off the discount is.',
+    badge: '% OFF',
+    fields: [
+      { id: 'orig-price2', label: 'Original Price', prefix: '$', suffix: '', placeholder: '80.00' },
+      { id: 'sale-price2', label: 'Sale Price',     prefix: '$', suffix: '', placeholder: '60.00' },
+    ],
+    heroLabel: 'Discount %',
+    calc(v) {
+      const orig = v[0], sale = v[1];
+      if (!orig || sale === null || sale === undefined) return null;
+      if (sale > orig) { alert('Sale price cannot be more than original price.'); return null; }
+      const saved = orig - sale;
+      const pct = (saved / orig) * 100;
+      return {
+        hero: pct.toFixed(1) + '%',
+        tiles: [
+          { label: 'Original Price', value: fmt(orig) },
+          { label: 'Sale Price',     value: fmt(sale) },
+          { label: 'Amount Saved',   value: fmt(saved), cls: 'savings' },
+          { label: 'You Pay',        value: (100 - pct).toFixed(1) + '% of original' },
+        ]
+      };
+    }
+  },
+  orig: {
+    desc: 'Know the sale price and discount %? Work backward to find the original price.',
+    badge: 'FIND OG',
+    fields: [
+      { id: 'sale-price3', label: 'Sale Price',  prefix: '$', suffix: '', placeholder: '63.00' },
+      { id: 'pct-off3',    label: 'Discount %',  prefix: '',  suffix: '%', placeholder: '30' },
+    ],
+    heroLabel: 'Original Price',
+    calc(v) {
+      const sale = v[0], pct = v[1];
+      if (!sale || !pct) return null;
+      const orig = sale / (1 - pct / 100);
+      const saved = orig - sale;
+      return {
+        hero: fmt(orig),
+        tiles: [
+          { label: 'Sale Price',   value: fmt(sale) },
+          { label: 'Amount Saved', value: fmt(saved), cls: 'savings' },
+          { label: 'Discount',     value: pct.toFixed(1) + '%' },
+          { label: 'You Paid',     value: (100 - pct).toFixed(1) + '% of original' },
+        ]
+      };
+    }
+  }
+};
+
+function fmt(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-pill').forEach((el, i) => {
+    el.classList.toggle('active', ['sale','pct','orig'][i] === m);
+  });
+  renderFields();
+  document.getElementById('results').classList.remove('show');
+}
+
+function renderFields() {
+  const cfg = MODES[mode];
+  document.getElementById('mode-desc').textContent = cfg.desc;
+  document.getElementById('sale-badge').textContent = cfg.badge;
+  document.getElementById('hero-label').textContent = cfg.heroLabel;
+
+  const stack = document.getElementById('input-stack');
+  stack.innerHTML = cfg.fields.map(f => `
+    <div class="field">
+      <label>${f.label}</label>
+      <div class="field-wrap">
+        ${f.prefix ? `<span class="field-affix left">${f.prefix}</span>` : ''}
+        <input type="number" id="${f.id}" placeholder="${f.placeholder}" min="0" step="any"
+          class="${f.suffix ? 'right-pad' : ''}">
+        ${f.suffix ? `<span class="field-affix right">${f.suffix}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  stack.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+  });
+}
+
+function calculate() {
+  const cfg = MODES[mode];
+  const values = cfg.fields.map(f => {
+    const val = parseFloat(document.getElementById(f.id).value);
+    return isNaN(val) ? null : val;
+  });
+
+  if (values.some(v => v === null)) {
+    alert('Please fill in all fields.');
+    return;
+  }
+
+  const result = cfg.calc(values);
+  if (!result) return;
+
+  document.getElementById('hero-value').textContent = result.hero;
+  document.getElementById('result-grid').innerHTML = result.tiles.map(t => `
+    <div class="result-tile ${t.cls || ''}">
+      <div class="result-tile-label">${t.label}</div>
+      <div class="result-tile-value">${t.value}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('results').classList.add('show');
+}
+
+// init
+renderFields();
+
+// share
+const pageUrl = encodeURIComponent('https://discount.quickutils.tools');
+const pageTitle = encodeURIComponent('Discount Calculator — Sale Price & Percent Off — QuickUtils');
+document.getElementById('share-twitter').href  = `https://twitter.com/intent/tweet?url=${pageUrl}&text=${pageTitle}`;
+document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`;
+document.getElementById('share-reddit').href   = `https://reddit.com/submit?url=${pageUrl}&title=${pageTitle}`;
+function copyLink() { navigator.clipboard.writeText('https://discount.quickutils.tools').then(() => alert('Link copied!')); }
+
+// related tools
+(function() {
+  const s = document.createElement('script');
+  s.src = 'https://quickutils.tools/tools.js';
+  s.onload = () => typeof renderRelatedTools === 'function' &&
+    renderRelatedTools({ targetId: 'related-tools-grid', currentUrl: 'https://discount.quickutils.tools', max: 4 });
+  document.head.appendChild(s);
+})();
+</script>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8872742474601337" crossorigin="anonymous"></script>
+</body>
+</html>
